@@ -2,7 +2,81 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>59.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <description>Closed more than 14 days ago: start a new case instead of reopening the old one. Otherwise (On Hold, or closed within 14 days) reopen as before.</description>
+        <name>Closed_More_Than_14_Days</name>
+        <label>Closed More Than 14 Days?</label>
+        <locationX>380</locationX>
+        <locationY>323</locationY>
+        <defaultConnector>
+            <targetReference>Update_Case_Record</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Reopen Old Case</defaultConnectorLabel>
+        <rules>
+            <name>Create_New_Case_Outcome</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Parent.IsClosed</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fClosedOver14Days</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Routing_Queue</targetReference>
+            </connector>
+            <label>Create New Case</label>
+        </rules>
+    </decisions>
+    <description>v8: Incoming replies on cases closed more than 14 days ago create a new case (routed to the queue of the Email-to-Case address the email was sent to, linked to the old case via Parent Case) instead of reopening the old case. On Hold cases and cases closed within 14 days are reopened as before. Any failure in the new-case path falls back to reopening the old case so no email is lost.</description>
     <environments>Default</environments>
+    <formulas>
+        <description>True when the parent case was closed more than 14 days ago.</description>
+        <name>fClosedOver14Days</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    NOT(ISBLANK({!$Record.Parent.ClosedDate})),
+    {!$Record.Parent.ClosedDate} &lt; NOW() - 14
+)</expression>
+    </formulas>
+    <formulas>
+        <description>Case description from the email body, trimmed to the field limit.</description>
+        <name>fDescription</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.TextBody}, 32000)</expression>
+    </formulas>
+    <formulas>
+        <description>Queue for the new case, picked from the Email-to-Case address on the email (To or Cc). orders@ (US) wins over the EMEA addresses; Orders_Inbox is the fallback.</description>
+        <name>fRoutingQueue</name>
+        <dataType>String</dataType>
+        <expression>IF(CONTAINS(LOWER({!$Record.ToAddress} &amp; &apos;;&apos; &amp; {!$Record.CcAddress}), &apos;orders@descase.com&apos;), &apos;Orders_Inbox&apos;,
+IF(CONTAINS(LOWER({!$Record.ToAddress} &amp; &apos;;&apos; &amp; {!$Record.CcAddress}), &apos;orders.emea@descase.com&apos;), &apos;EMEA_Orders_Inbox&apos;,
+IF(CONTAINS(LOWER({!$Record.ToAddress} &amp; &apos;;&apos; &amp; {!$Record.CcAddress}), &apos;sales.emea@descase.com&apos;), &apos;EMEA_Sales_Inbox&apos;,
+IF(CONTAINS(LOWER({!$Record.ToAddress} &amp; &apos;;&apos; &amp; {!$Record.CcAddress}), &apos;customerservicefax@descase.com&apos;), &apos;Customer_Faxes&apos;,
+&apos;Orders_Inbox&apos;))))</expression>
+    </formulas>
+    <formulas>
+        <name>fSubject</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.Subject}, 255)</expression>
+    </formulas>
+    <formulas>
+        <name>fSuppliedEmail</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.FromAddress}, 80)</expression>
+    </formulas>
+    <formulas>
+        <name>fSuppliedName</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Record.FromName}, 80)</expression>
+    </formulas>
     <interviewLabel>EMSSG- {!$Flow.CurrentDateTime}</interviewLabel>
     <label>EMAILMSG-Re-Open Closed Case</label>
     <processMetadataValues>
@@ -24,11 +98,197 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Copy of the incoming email on the new case, so the team sees it in the case feed. Attachments are not copied (they stay on the email on the old case).</description>
+        <name>Copy_Email_To_New_Case</name>
+        <label>Copy Email To New Case</label>
+        <locationX>50</locationX>
+        <locationY>755</locationY>
+        <faultConnector>
+            <targetReference>Update_Case_Record</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>CcAddress</field>
+            <value>
+                <elementReference>$Record.CcAddress</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>FromAddress</field>
+            <value>
+                <elementReference>$Record.FromAddress</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>FromName</field>
+            <value>
+                <elementReference>$Record.FromName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>HtmlBody</field>
+            <value>
+                <elementReference>$Record.HtmlBody</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Incoming</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>MessageDate</field>
+            <value>
+                <elementReference>$Record.MessageDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ParentId</field>
+            <value>
+                <elementReference>Create_New_Case</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>0</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>$Record.Subject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>TextBody</field>
+            <value>
+                <elementReference>$Record.TextBody</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ToAddress</field>
+            <value>
+                <elementReference>$Record.ToAddress</elementReference>
+            </value>
+        </inputAssignments>
+        <object>EmailMessage</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <description>New case for an email that arrived on a case closed more than 14 days ago. Linked to the old case through Parent Case.</description>
+        <name>Create_New_Case</name>
+        <label>Create New Case</label>
+        <locationX>50</locationX>
+        <locationY>647</locationY>
+        <connector>
+            <targetReference>Copy_Email_To_New_Case</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Update_Case_Record</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>AccountId</field>
+            <value>
+                <elementReference>$Record.Parent.AccountId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ContactId</field>
+            <value>
+                <elementReference>$Record.Parent.ContactId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>fDescription</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Origin</field>
+            <value>
+                <stringValue>Email</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_Routing_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ParentId</field>
+            <value>
+                <elementReference>$Record.ParentId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RecordTypeId</field>
+            <value>
+                <elementReference>$Record.Parent.RecordTypeId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <elementReference>fSubject</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedEmail</field>
+            <value>
+                <elementReference>fSuppliedEmail</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>SuppliedName</field>
+            <value>
+                <elementReference>fSuppliedName</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Case</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <description>Queue that matches the Email-to-Case address the email was sent to.</description>
+        <name>Get_Routing_Queue</name>
+        <label>Get Routing Queue</label>
+        <locationX>50</locationX>
+        <locationY>539</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Create_New_Case</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Update_Case_Record</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>fRoutingQueue</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Update_Case_Record</name>
         <label>Update Case Record</label>
-        <locationX>176</locationX>
-        <locationY>323</locationY>
+        <locationX>710</locationX>
+        <locationY>539</locationY>
         <filterLogic>and</filterLogic>
         <filters>
             <field>Id</field>
@@ -46,10 +306,10 @@
         <object>Case</object>
     </recordUpdates>
     <start>
-        <locationX>50</locationX>
+        <locationX>254</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Update_Case_Record</targetReference>
+            <targetReference>Closed_More_Than_14_Days</targetReference>
         </connector>
         <filterFormula>AND(
     {!$Record.Incoming},
@@ -64,5 +324,5 @@
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
 </Flow>
