@@ -53,7 +53,6 @@
         </connector>
         <filterFormula>AND(
     {!$Record.Incoming},
-    NOT(ISBLANK({!$Record.ReplyToEmailMessageId})),
     {!$Record.Parent.SuppliedEmail} &lt;&gt; &apos;motion@service-now.com&apos;,
     {!$Record.Parent.SuppliedEmail} &lt;&gt; &apos;MOT-Test-DCPurchasing@motion.com&apos;,
     OR(
@@ -65,5 +64,5 @@
         <recordTriggerType>Create</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Obsolete</status>
+    <status>Active</status>
 </Flow>
