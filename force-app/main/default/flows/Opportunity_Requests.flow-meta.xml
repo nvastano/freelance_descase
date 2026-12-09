@@ -256,13 +256,9 @@
         <name>ServiceRequestCaseOwner</name>
         <dataType>String</dataType>
         <expression>IF(
-    {!Services_Request_Type} = &quot;Create Lube Room Design&quot;, 
-    &quot;0053b00000BWSApAAP&quot;,
-    IF(
-        {!Services_Request_Type} = &quot;Create Equipment Modification Plan&quot;, 
-        &quot;0053b00000BmqGzAAJ&quot;,
-        &quot;&quot;
-    )
+    {!Services_Request_Type} = &quot;Create Equipment Modification Plan&quot;,
+    &quot;0053b00000BmqGzAAJ&quot;,
+    &quot;0053b00000CfyqvAAB&quot;
 )</expression>
     </formulas>
     <interviewLabel>Opportunity Requests {!$Flow.CurrentDateTime}</interviewLabel>
@@ -1427,7 +1423,7 @@
             <targetReference>AssignChoices</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <textTemplates>
         <name>SubmittedBy</name>
         <isViewedAsPlainText>true</isViewedAsPlainText>
