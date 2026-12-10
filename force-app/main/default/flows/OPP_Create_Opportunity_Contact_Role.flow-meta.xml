@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Email_Fault_Notification</name>
+        <label>Email Fault Notification</label>
+        <locationX>578</locationX>
+        <locationY>539</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <stringValue>nicholas.vastano@gmail.com,franziska.martin@descase.com</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Flow error: OPP-Create Opportunity Contact Role</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>FaultEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
     <apiVersion>59.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <decisions>
@@ -55,6 +89,9 @@
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
         <name>Create_Opportunity_Contact_Role_Distributor</name>
+        <faultConnector>
+            <targetReference>Email_Fault_Notification</targetReference>
+        </faultConnector>
         <label>Create Opportunity Contact Role - Distributor</label>
         <locationX>50</locationX>
         <locationY>431</locationY>
@@ -87,13 +124,16 @@
     </recordCreates>
     <recordCreates>
         <name>Create_Opportunity_Contact_Role_End_User</name>
+        <faultConnector>
+            <targetReference>Email_Fault_Notification</targetReference>
+        </faultConnector>
         <label>Create Opportunity Contact Role - End User</label>
         <locationX>314</locationX>
         <locationY>431</locationY>
         <inputAssignments>
             <field>ContactId</field>
             <value>
-                <elementReference>$Record.Primary_Contact__r.Id</elementReference>
+                <elementReference>$Record.Primary_Contact__c</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -128,11 +168,9 @@
         {!$Record.Account.RecordType.DeveloperName} = &apos;Distributor&apos;,
         {!$Record.Account.RecordType.DeveloperName} = &apos;End_User&apos;
     ),
+    NOT(ISBLANK({!$Record.Primary_Contact__c})),
     OR(
-        AND(
-            ISNEW(),
-            NOT(ISBLANK({!$Record.Primary_Contact__c}))
-        ),
+        ISNEW(),
         ISCHANGED({!$Record.Primary_Contact__c})
     )
 )</filterFormula>
@@ -140,5 +178,18 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
+    <textTemplates>
+        <name>FaultEmailBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>The flow OPP-Create Opportunity Contact Role could not create a contact role. The opportunity was still saved.
+
+User: {!$User.FirstName} {!$User.LastName}
+Opportunity: {!$Record.Name}
+Link: https://descase.lightning.force.com/lightning/r/Opportunity/{!$Record.Id}/view
+Account record type: {!$Record.Account.RecordType.DeveloperName}
+Primary Contact Id: {!$Record.Primary_Contact__c}
+
+Error: {!$Flow.FaultMessage}</text>
+    </textTemplates>
 </Flow>
