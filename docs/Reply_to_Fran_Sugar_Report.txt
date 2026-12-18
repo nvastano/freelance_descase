@@ -1,0 +1,24 @@
+Hi Fran,
+
+I don't have a live login to Sugar. I worked from the full data export Bijur shared on 11/18, so this reflects everything in Sugar up to that date. The workbook is attached and has two tabs.
+
+1. Accounts – last activity (all 7,877 accounts)
+This is the same account report as before, with a Last Activity Date added. That's the most recent order, quote, opportunity, meeting, note or email tied to the account or its contacts. Here's how they break down:
+
+- Within the last year: 1,222
+- 1–2 years: 638
+- 2–3 years: 570
+- Over 3 years: 1,585
+- No activity at all: 3,862
+
+Each account is tagged with one of these groups, so you can filter on it. The "no activity" and "over 3 years" groups are probably the best place to start narrowing the list. I also flagged accounts that showed up in the earlier duplicate report.
+
+One note: Sugar has its own "Last Interaction Date" field, but only 18 accounts have it filled in, so I calculated the date from the actual records instead.
+
+2. Open opportunities (322)
+Each one has stage, amount, created date, expected close date, last activity on the opportunity, and owner. 69 of them are past their expected close date but still open, so they may need a quick review before we migrate. Also, one BorgWarner opportunity is listed at $15.2M, about half of the $33.3M open total, so it's worth confirming that amount is right.
+
+Happy to adjust the cutoffs or add columns once you've had a look.
+
+Thanks,
+Nick
