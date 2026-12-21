@@ -49,4 +49,6 @@ By Sugar account type (7,877 accounts in total):
 | 5 | Final list of BDI / Bijur product categories for the brand-dependent product picklist on Opportunity. | Fran / Bijur | Open |
 | 6 | Confirm out of scope: Bookings (ERP order lines), quality modules (RMA, CAPA, DMR/MRB), leads, quotes, notes, attachments, closed opportunities. | Fran | Open |
 | 7 | Duplicate rule "Alert" will reject API inserts that look like duplicates. Load with allow-save, or settle #31 first? | Nick | Open |
+| 9 | Which Salesforce fields need to be created? See `Bijur_Sugar_Field_Inventory.xlsx`: about 12 new fields (Account: Bijur Customer Number, Invoice/Payment, AR Balance, Territory Code; Opportunity: Brand, Product Family, Materials Presented, App Eng. Quote #, Actual Close Date, Annual Potential, Expected Annually; Contact: Portal Application) plus 5 to confirm against existing fields. | Nick / Fran | Proposed (Dec 21) |
+| 10 | Confirm which "create" fields Bijur actually wants, esp. ERP snapshots (AR Balance, Invoice/Payment, Territory Code) that go stale. | Fran | Open |
 | 8 | Live Sugar API access for a final delta pull (needs an API user without login code). | Nick / Justin | Deferred |
