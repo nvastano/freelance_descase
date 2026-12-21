@@ -1,0 +1,58 @@
+Hi Fran,
+
+Thanks for laying out the priorities. I've reviewed the scope and started the account review. Here's the estimate, timeline and the items I need from your side.
+
+SCOPE (as I understand it)
+1. Open opportunities (top priority): all 322 open opportunities in Sugar, linked to the right accounts. Closed and inactive opportunities stay out.
+2. Accounts and contacts: only accounts with activity in the last 2 years or an open opportunity (1,860 of 7,877). Matched against existing Salesforce accounts first, so only the missing ones are created. Contacts come over for those accounts (about 1,400).
+3. Product categories: a Brand picklist on Opportunity (Des-Case / Bijur) with a dependent Product Family picklist.
+4. Out of scope unless you tell me otherwise: notes and attachments, leads, quotes, Bookings (ERP order lines), and the quality modules (RMA, CAPA, DMR/MRB).
+
+WHAT THE ACCOUNT REVIEW SHOWS
+I compared the 1,860 active Sugar accounts with the 23,454 accounts in Salesforce (by name, address, phone and website):
+- 393 already exist in Salesforce at the same location. These get linked, not imported.
+- 306 are companies that exist in Salesforce but not at that location. These would be new child accounts under the existing parent. This includes 92 Motion Industries branches that don't have a branch account yet.
+- 82 need a quick look from someone who knows the customers (spreadsheet attached, with a column to mark each one).
+- 1,085 have no match and would be created.
+So the overlap is closer to 20% than 80%, which means more accounts to load and set up than we expected. I've built that into the estimate below.
+
+ESTIMATE
+- Account review, parent/child mapping, cleanup (addresses, countries, duplicates in Sugar): 8 to 12 hours
+- Account and contact import (test load, then production): 8 to 12 hours
+- Open opportunity migration (stage and owner mapping, account links, test, production): 10 to 14 hours
+- Salesforce setup: new fields, Brand/Product Family picklists, page layouts: 6 to 10 hours
+- User and ownership mapping: 2 to 4 hours
+- Review calls, QA and documentation: 6 to 8 hours
+Total: 40 to 60 hours, [budget: 40-60 hours x rate].
+
+TIMELINE
+- Week of Dec 21: account review (done), field design, questions below
+- Week of Dec 28: build fields and picklists, prepare the load files (lighter week with the holidays)
+- Week of Jan 4: test load and review with your team
+- Week of Jan 11: production load and final check
+That gets us done by mid-January, assuming the answers below come back by early January. Opportunities can go first if you want the pipeline in sooner.
+
+WHAT I NEED FROM YOU
+1. Users: none of the Bijur reps have Salesforce users today. The 8 reps who own the open opportunities (Ryan Steves, Ryan McLane, Rob Myers, Jon Heath, Paul Connop, Kevin Kayser, Dave Shreve, Kevin Liekweg) each need a license, or a Descase rep to take over their opportunities. Details in the attached users summary.
+2. New owners for records of people who have left Bijur, and for the 999 accounts on Sugar's admin login.
+3. Confirm the 2-year cut-off for accounts, and that Suppliers are excluded.
+4. The 82 accounts marked "check" in the attached matching file.
+5. 69 open opportunities are already past their close date: bring them over as is, update the dates, or close them?
+6. The Des-Case product families for the new Product Family picklist (I have the Bijur ones from Sugar).
+7. Which Bijur account fields you want to keep in Salesforce (attached field list). For example: Bijur Customer Number, payment terms, territory code.
+8. How Sugar's sales stages (Opening, Needs Analysis, Presentation, Commitment) should map to your Salesforce stages.
+
+CHALLENGES TO FLAG
+- Holidays: the next two weeks are short, so the answers above set the pace.
+- Duplicate checking in Salesforce will flag some imported accounts as possible duplicates. I'll load them in a way that handles this, but it's the same issue behind the New Account errors Troy hit last week, so I'd like to fix that properly too.
+- Data quality: most Sugar accounts have no country filled in, which affects your territory assignment. I'll fill it in from the state where I can.
+
+Attached:
+- Bijur_Sugar_Account_Matching.xlsx (account review, with a column for your team's decisions)
+- Bijur_Sugar_Users_vs_Salesforce.pdf
+- Bijur_Sugar_Field_Inventory.xlsx
+
+Happy to walk through any of this on a call.
+
+Thanks,
+Nick
