@@ -1,0 +1,9 @@
+# Working notes for Claude
+
+## Saving work
+- Save every deliverable (reports, spreadsheets, PDFs, Word files, drafts, question logs) in `docs/`, then commit and push it right away to the session's working branch. Don't ask first.
+- Use short, descriptive commit messages.
+- Never commit secrets, credentials, raw Sugar exports, or scratch files.
+
+## Bijur Sugar → Salesforce migration
+- Keep `docs/Bijur_Migration_Questions.md` up to date: add each new question when it comes up, and update its status as it's answered.
