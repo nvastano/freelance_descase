@@ -1,0 +1,52 @@
+# Bijur Sugar → Salesforce migration: question log
+
+Questions raised during the Bijur migration, with the current answer and who still needs to weigh in.
+Data figures come from the Sugar export dated Nov 18, 2026.
+
+## 1. Which accounts do we import? Is it all of them?
+
+**Asked:** Dec 20, 2026 by Nick
+**Status:** Proposed answer; needs Fran to confirm the cut-off
+
+**Answer:** No. Fran's scope (Productive #34, Dec 18) is to import only accounts that **don't already exist in Salesforce**, prioritizing those with **recent activity or open opportunities**.
+
+Proposed rule:
+1. Keep a Sugar account if it has **activity in the last 2 years** (order, quote, opportunity, meeting, note or email) **or an open opportunity**.
+2. Match what's kept against existing Descase accounts (name + address). Matches are linked or merged into the existing parent/child structure, not imported.
+3. Import only the unmatched ones.
+
+By Sugar account type (7,877 accounts in total):
+
+| Sugar account type | Total | Active in last 2 yrs | With open opp | No activity ever | Kept by the rule |
+|---|---|---|---|---|---|
+| User (end customer) | 5,622 | 986 | 44 | 2,974 | 986 |
+| Export Distributor | 1,056 | 331 | 45 | 561 | 331 |
+| Catalog House | 511 | 340 | 16 | 13 | 340 |
+| OEM | 330 | 173 | 12 | 72 | 173 |
+| Supplier | 223 | 0 | 0 | 218 | 0 |
+| Reseller | 76 | 16 | 7 | 15 | 16 |
+| Partner Distributor | 51 | 14 | 2 | 9 | 14 |
+| Service Org. / US Government / House / blank | 8 | 0 | 0 | 0 | 0 |
+| **Total** | **7,877** | **1,860** | **126** | **3,862** | **1,860** |
+
+- Every account with an open opportunity also has activity in the last 2 years, so the 2-year rule already covers them.
+- **Suppliers** (223) are vendors, not customers. Recommend leaving them out entirely.
+- If Fran's ~80% overlap estimate holds, roughly **370 accounts** would actually be created. The rest link to existing Descase accounts.
+- Account type has to map to Descase's record types and Type values: User → End User, the distributor types → Distributor, and OEM, Catalog House and National MRO still need a decision.
+
+**Open for Fran:**
+- [ ] Is 2 years the right cut-off, or should it be 1 or 3?
+- [ ] Confirm Suppliers are excluded.
+- [ ] Which Descase record type and Type should OEM, Catalog House and Reseller accounts use?
+
+## Other open questions (from earlier work)
+
+| # | Question | For | Status |
+|---|---|---|---|
+| 2 | Do the 8 reps who own open opportunities get Salesforce users, or which Descase rep takes them over? (See `Bijur_Sugar_Users_vs_Salesforce.pdf`.) | Fran | Open |
+| 3 | Who owns records of departed Sugar users (Gonzo Cabral, John De Maarten, etc.) and the 999 accounts on the Sugar "admin" login? | Fran | Open |
+| 4 | 69 open opportunities are past their expected close date: migrate as-is, update dates, or close them? | Fran | Open |
+| 5 | Final list of BDI / Bijur product categories for the brand-dependent product picklist on Opportunity. | Fran / Bijur | Open |
+| 6 | Confirm out of scope: Bookings (ERP order lines), quality modules (RMA, CAPA, DMR/MRB), leads, quotes, notes, attachments, closed opportunities. | Fran | Open |
+| 7 | Duplicate rule "Alert" will reject API inserts that look like duplicates. Load with allow-save, or settle #31 first? | Nick | Open |
+| 8 | Live Sugar API access for a final delta pull (needs an API user without login code). | Nick / Justin | Deferred |
