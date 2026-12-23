@@ -81,7 +81,7 @@
             <targetReference>Loop_Queue_Members</targetReference>
         </connector>
     </assignments>
-    <description>Reverse of Convert_Case_Flow. Quality uses it to send a case back to Technical: sets the record type to Technical Requests, assigns the Technical Requests queue, and posts the handoff message to the case Chatter feed with an @mention of each queue member. Faults email Nick and Fran.</description>
+    <description>Reverse of Convert_Case_Flow. Quality uses it to send a case back to Technical: sets the record type to Technical Requests, assigns the Technical Requests queue, and posts the handoff message to the case Chatter feed with an @mention of each queue member. Faults email the system administrators.</description>
     <environments>Default</environments>
     <formulas>
         <name>MentionForMember</name>
@@ -306,7 +306,7 @@
         <allowPause>false</allowPause>
         <fields>
             <name>Error_Message</name>
-            <fieldText>&lt;p&gt;Something went wrong while sending this case to Technical. Nick and Fran have been emailed the details. Please check the case owner and record type, or try again.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Something went wrong while sending this case to Technical. Your system administrators have been notified. Please check the case owner and record type, or try again.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>true</showFooter>

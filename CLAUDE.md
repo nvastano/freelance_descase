@@ -7,3 +7,7 @@
 
 ## Bijur Sugar → Salesforce migration
 - Keep `docs/Bijur_Migration_Questions.md` up to date: add each new question when it comes up, and update its status as it's answered.
+
+## Salesforce flows
+- User-facing error text (fault screens, messages users see) never names people. Say "your system administrators" instead, e.g. "Your system administrators have been notified."
+- Fault emails still go to nicholas.vastano@gmail.com and franziska.martin@descase.com; only the wording users see is generic.

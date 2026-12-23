@@ -1556,7 +1556,7 @@
         <allowPause>false</allowPause>
         <fields>
             <name>FailedText</name>
-            <fieldText>&lt;p&gt;&lt;b&gt;The account could not be saved.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Salesforce said: {!$Flow.FaultMessage}&lt;/p&gt;&lt;p&gt;Nick and Fran have been emailed the details. You can go back and check the information, or close this window.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;b&gt;The account could not be saved.&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Salesforce said: {!$Flow.FaultMessage}&lt;/p&gt;&lt;p&gt;Your system administrators have been notified. You can go back and check the information, or close this window.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
         </fields>
         <showFooter>true</showFooter>
