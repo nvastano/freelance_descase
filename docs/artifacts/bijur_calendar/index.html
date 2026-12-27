@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bijur migration calendar</title>
+<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded by ticket, with weekends shown as off. Cards can be dragged or nudged between days, ticked off, edited or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#0f1d1a,#e6efe9);--muted:light-dark(#53625e,#9db0a9);
+--hero:light-dark(#00463c,#00332c);--heroInk:#e6f5c8;--line:light-dark(#d6e0dc,#24332f);
+--off:light-dark(#f1f3f2,#121e1b);--card:light-dark(#ffffff,#16231f);--accent:#ff6f59;--lime:light-dark(#e6f5c8,#203a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--hero);color:var(--heroInk);padding:22px max(4vw,16px) 18px}
+h1{font:700 clamp(28px,4vw,42px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px}
+header p{margin:0;max-width:70ch;opacity:.92}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
+.stats b{display:block;font:700 24px/1.1 "Inter Tight",sans-serif}
+.stats span{font-size:13px;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--hero);color:var(--heroInk);border-color:var(--hero)}
+button:disabled{opacity:.45;cursor:default}
+.msg{font-size:13px;color:var(--muted);margin-left:auto}
+main{padding:8px max(4vw,16px) 40px}
+.week{margin-top:22px}
+.week h2{font:700 18px/1.2 "Inter Tight",sans-serif;margin:0 0 8px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.week h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.day.off{background:var(--off)}
+.day.today{border:2px solid var(--accent)}
+.day.drop{outline:3px dashed var(--accent);outline-offset:-3px}
+.day.target{cursor:pointer;outline:2px dashed var(--hero);outline-offset:-3px}
+.dh{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:600}
+.dh .h{font-weight:500;color:var(--muted)}
+.dh .h.over{color:var(--accent);font-weight:700}
+.offlbl{font-size:13px;color:var(--muted)}
+.card{border-radius:8px;padding:6px 7px 6px 9px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);font-size:13px;line-height:1.35;cursor:grab;position:relative}
+.card.done{opacity:.55}
+.card.done .tx{text-decoration:line-through}
+.card.sel{box-shadow:0 0 0 3px var(--accent)}
+.card .tk{font-weight:700;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.card .row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.card .row button{min-height:30px;padding:0 7px;font-size:12px;border-radius:6px}
+.card label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.card input[type=checkbox]{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--hero)}
+.roll{min-height:30px;font-size:12px;padding:0 8px;margin-top:auto;background:transparent}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:min(440px,92vw);padding:18px}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+dialog textarea,dialog select,dialog input{width:100%;font:16px Inter,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.empty{padding:40px 0;color:var(--muted)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.day{min-height:0}.day.off{padding:6px 8px}.day.off:not(:has(.card)) .offlbl{display:inline}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Bijur migration calendar</h1>
+<p>Two hours a night, Monday to Friday. Drag a card to another day (or use ◀ ▶), tick it off when done, and roll anything unfinished to the next work night. Weekends and Jan 1 are off.</p>
+<div class="stats" id="stats"></div>
+</header>
+<div class="bar">
+<button class="pri" id="add">Add task</button>
+<button id="undo" disabled>Undo</button>
+<button id="rollAll">Roll all overdue to tonight</button>
+<span class="msg" id="msg">Loading your plan…</span>
+</div>
+<main id="main"><p class="empty">Loading your plan…</p></main>
+<dialog id="dlg">
+<form method="dialog" id="frm">
+<h2 style="margin:0;font:700 18px 'Inter Tight',sans-serif" id="dt">Task</h2>
+<label for="ftx">Task</label><textarea id="ftx" rows="3" required></textarea>
+<label for="fk">Ticket</label><select id="fk"></select>
+<label for="fd">Night</label><input id="fd" type="date" min="2026-12-28" max="2027-02-14">
+<label for="fh">Hours (estimate)</label><select id="fh"><option>0.5</option><option>1</option><option>1.5</option><option>2</option></select>
+<div class="acts"><button type="button" id="fdel">Delete</button><button type="button" id="fcan">Cancel</button><button class="pri" id="fok">Save</button></div>
+</form>
+</dialog>
+<script>
+{
+const START = new Date(2026, 11, 28), END = new Date(2027, 1, 14), CAP = 2;
+const HOLIDAYS = ['2027-01-01'];
+const TK = [
+ ['PM', 'Project mgmt', '#9aa6a2'], ['T1', 'Users & profile', '#4f8fd9'], ['T2', 'Opportunity fields', '#3aa76d'],
+ ['T3', 'Account fields', '#e0b21b'], ['T4', 'Territories', '#ff6f59'], ['T5', 'Data mapping', '#9b6bd3'],
+ ['T6', 'Matching review', '#1aa3b8'], ['T7', 'Fresh Sugar export', '#7d8a86'], ['T8', 'Pilot load', '#7cbf3a'],
+ ['T9', 'Priority load', '#00463c'], ['T10', 'Phase-2 load', '#d98e2b'], ['T11', 'Go-live', '#d2557a']];
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const isOff = s => { const d = parse(s), w = d.getDay(); return w === 0 || w === 6 || HOLIDAYS.includes(s); };
+const nextWork = s => { const d = parse(s); do d.setDate(d.getDate() + 1); while (isOff(ymd(d))); return ymd(d); };
+const today = ymd(new Date());
+let tasks = {}, db = null, undoStack = [], sel = null, editId = null, LS = 'bijur-cal-v1';
+
+const save = (t) => { tasks[t.id] = t; if (db) db.doc('tasks/' + t.id).set(strip(t)).catch(e => note('Could not save: ' + e.message)); else local(); };
+const remove = (id) => { delete tasks[id]; if (db) db.doc('tasks/' + id).delete().catch(e => note('Could not delete: ' + e.message)); else local(); };
+const strip = t => ({ t: t.t, k: t.k, d: t.d, h: t.h, done: !!t.done, o: t.o ?? 0 });
+const local = () => { try { localStorage.setItem(LS, JSON.stringify(tasks)); } catch (e) {} };
+const note = m => { $('msg').textContent = m; };
+const snapshot = () => JSON.parse(JSON.stringify(tasks));
+const pushUndo = () => { undoStack.push(snapshot()); if (undoStack.length > 30) undoStack.shift(); $('undo').disabled = false; };
+
+function change(fn) { pushUndo(); const before = snapshot(); fn(); render();
+  for (const id of new Set([...Object.keys(before), ...Object.keys(tasks)])) {
+    if (!tasks[id]) remove(id); else if (JSON.stringify(strip(tasks[id])) !== JSON.stringify(before[id] ? strip(before[id]) : null)) save(tasks[id]); } }
+
+function render() {
+  const list = Object.values(tasks);
+  if (!list.length) { $('main').innerHTML = '<p class="empty">No tasks yet. Add one with "Add task".</p>'; stats(list); return; }
+  const by = {}; list.forEach(t => (by[t.d] ||= []).push(t));
+  Object.values(by).forEach(a => a.sort((x, y) => (x.o ?? 0) - (y.o ?? 0) || x.t.localeCompare(y.t)));
+  let html = '', d = new Date(START);
+  while (d <= END) {
+    const wk = ymd(d), days = [];
+    for (let i = 0; i < 7; i++) { days.push(ymd(d)); d.setDate(d.getDate() + 1); }
+    const wt = days.flatMap(s => by[s] || []), hrs = wt.reduce((a, t) => a + +t.h, 0), dn = wt.filter(t => t.done).length;
+    html += `<section class="week"><h2>Week of ${parse(wk).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}<small>${hrs} h planned · ${dn}/${wt.length} done</small></h2><div class="grid">`;
+    for (const s of days) {
+      const ts = by[s] || [], off = isOff(s), h = ts.reduce((a, t) => a + +t.h, 0), open = ts.some(t => !t.done);
+      const lbl = parse(s).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      html += `<div class="day${off ? ' off' : ''}${s === today ? ' today' : ''}${sel ? ' target' : ''}" data-d="${s}"><div class="dh"><span>${esc(lbl)}</span>${ts.length ? `<span class="h${h > CAP ? ' over' : ''}">${h} h</span>` : ''}</div>`;
+      if (off && !ts.length) html += `<span class="offlbl">${HOLIDAYS.includes(s) ? 'Off (holiday)' : 'Off'}</span>`;
+      html += ts.map(card).join('');
+      if (!off && open) html += `<button class="roll" data-roll="${s}">Roll unfinished →</button>`;
+      html += '</div>';
+    }
+    html += '</div></section>';
+  }
+  html += '<div class="legend">' + TK.map(k => `<span style="--c:${k[2]}"><i></i>${k[0]} ${esc(k[1])}</span>`).join('') + '</div>';
+  $('main').innerHTML = html; stats(list);
+}
+function card(t) {
+  const k = TK[t.k] || TK[0];
+  return `<div class="card${t.done ? ' done' : ''}${sel === t.id ? ' sel' : ''}" draggable="true" data-id="${esc(t.id)}" style="--c:${k[2]}">
+<div class="tk"><span>${esc(k[0])} ${esc(k[1])}</span><span>${esc(t.h)} h</span></div>
+<label><input type="checkbox" data-done="${esc(t.id)}"${t.done ? ' checked' : ''} aria-label="Done"><span class="tx">${esc(t.t)}</span></label>
+<div class="row"><button data-mv="-1" data-id="${esc(t.id)}" aria-label="Move back a day">◀</button><button data-mv="1" data-id="${esc(t.id)}" aria-label="Move forward a day">▶</button><button data-pick="${esc(t.id)}">${sel === t.id ? 'Cancel move' : 'Move…'}</button><button data-edit="${esc(t.id)}">Edit</button></div></div>`;
+}
+function stats(list) {
+  const total = list.reduce((a, t) => a + +t.h, 0), done = list.filter(t => t.done).reduce((a, t) => a + +t.h, 0);
+  const overdue = list.filter(t => !t.done && t.d < today).length;
+  const live = list.filter(t => t.k === 9).map(t => t.d).sort().pop();
+  const last = list.map(t => t.d).sort().pop();
+  const f = s => s ? parse(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '–';
+  $('stats').innerHTML = [[total + ' h', 'planned'], [done + ' h', 'done'], [overdue, 'overdue tasks'], [f(live), 'priority load done'], [f(last), 'last task']]
+    .map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('rollAll').disabled = !overdue;
+}
+function move(id, dir) { change(() => { const d = parse(tasks[id].d); d.setDate(d.getDate() + dir); const s = ymd(d); if (s >= ymd(START) && s <= ymd(END)) tasks[id].d = s; }); }
+function moveTo(id, s) { if (!tasks[id] || tasks[id].d === s) return; change(() => { tasks[id].d = s; tasks[id].o = Date.now(); }); }
+function roll(s) { change(() => { const n = nextWork(s); Object.values(tasks).forEach(t => { if (t.d === s && !t.done) { t.d = n; t.o = -1; } }); }); }
+
+$('main').addEventListener('click', e => {
+  const b = e.target.closest('button'), dayEl = e.target.closest('.day');
+  if (b?.dataset.mv) return move(b.dataset.id, +b.dataset.mv);
+  if (b?.dataset.roll) return roll(b.dataset.roll);
+  if (b?.dataset.edit) return openDlg(b.dataset.edit);
+  if (b?.dataset.pick) { sel = sel === b.dataset.pick ? null : b.dataset.pick; note(sel ? 'Now tap the day to move it to.' : ''); return render(); }
+  if (sel && dayEl && !e.target.closest('.card')) { const id = sel; sel = null; note(''); moveTo(id, dayEl.dataset.d); }
+});
+$('main').addEventListener('change', e => { const id = e.target.dataset?.done; if (id) change(() => { tasks[id].done = e.target.checked; }); });
+let dragId = null;
+$('main').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
+$('main').addEventListener('dragover', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); document.querySelectorAll('.day.drop').forEach(x => x !== d && x.classList.remove('drop')); d.classList.add('drop'); });
+$('main').addEventListener('dragleave', e => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('drop'); });
+$('main').addEventListener('drop', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); d.classList.remove('drop'); const id = dragId; dragId = null; moveTo(id, d.dataset.d); });
+$('main').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.day.drop').forEach(x => x.classList.remove('drop')); });
+
+$('fk').innerHTML = TK.map((k, i) => `<option value="${i}">${esc(k[0] + ' ' + k[1])}</option>`).join('');
+function openDlg(id) {
+  editId = id || null; const t = id ? tasks[id] : { t: '', k: 0, d: Object.values(tasks).some(x => x.d === today) || !isOff(today) ? today : nextWork(today), h: 1 };
+  $('dt').textContent = id ? 'Edit task' : 'Add task'; $('ftx').value = t.t; $('fk').value = t.k; $('fd').value = t.d < ymd(START) ? ymd(START) : t.d; $('fh').value = String(t.h);
+  $('fdel').style.display = id ? '' : 'none'; $('dlg').showModal(); $('ftx').focus();
+}
+$('add').addEventListener('click', () => openDlg());
+$('fcan').addEventListener('click', () => $('dlg').close());
+$('fdel').addEventListener('click', () => { const id = editId; $('dlg').close(); change(() => { delete tasks[id]; }); });
+$('frm').addEventListener('submit', e => {
+  e.preventDefault(); const tx = $('ftx').value.trim(); if (!tx || !$('fd').value) return;
+  const id = editId || 'u' + Date.now().toString(36);
+  change(() => { tasks[id] = { ...(tasks[id] || { done: false, o: Date.now() }), id, t: tx, k: +$('fk').value, d: $('fd').value, h: +$('fh').value }; });
+  $('dlg').close();
+});
+$('undo').addEventListener('click', () => { const prev = undoStack.pop(); if (!prev) return; const cur = tasks; tasks = prev; render();
+  for (const id of new Set([...Object.keys(cur), ...Object.keys(prev)])) { if (!prev[id]) remove(id); else if (JSON.stringify(strip(prev[id])) !== JSON.stringify(cur[id] ? strip(cur[id]) : null)) save(prev[id]); }
+  $('undo').disabled = !undoStack.length; });
+$('rollAll').addEventListener('click', () => { const tgt = isOff(today) ? nextWork(today) : today; change(() => Object.values(tasks).forEach(t => { if (!t.done && t.d < today) { t.d = tgt; t.o = -1; } })); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel) { sel = null; note(''); render(); } });
+
+const timer = setTimeout(() => { if (!Object.keys(tasks).length) note('Still loading… your saved plan should appear shortly.'); }, 10000);
+(async () => {
+  try { db = await window.claude?.use?.('db'); } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); try { tasks = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { tasks = {}; } note('Saving in this browser only.'); render(); return; }
+  db.collection('tasks').onSnapshot(snap => {
+    clearTimeout(timer); const next = {};
+    snap.docs.forEach(s => { const v = s.data(); next[s.id] = { id: s.id, t: v.t, k: +v.k || 0, d: v.d, h: +v.h || 1, done: !!v.done, o: v.o ?? 0 }; });
+    tasks = next; note(snap.metadata?.fromCache ? 'Showing saved copy…' : 'Saved automatically.'); render();
+  }, err => { clearTimeout(timer); note('Could not load: ' + err.message); });
+})();
+}
+</script>
+</body>
+</html>
