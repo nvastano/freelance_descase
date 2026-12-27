@@ -1,0 +1,76 @@
+Hi Fran,
+
+Thanks for all the answers and the territory list. I've built them into the plan. A few decisions are left before I start building. Each one has a short background and my suggestion, so you can just reply "OK" where you agree.
+
+1. PRODUCTS ON THE OPPORTUNITY
+Background: Des-Case tracks products today as separate dollar fields on the opportunity (Breather Amount, VOA Amount and so on), which add up into "Total Amount". Adding another 10 fields for Bijur would make the page long, and we'd like to move toward using Products on the opportunity over time instead.
+Suggestion: two dropdowns on every opportunity: Brand (Des-Case / Bijur Delimon) and Product Family, which shows the families for the brand you pick.
+ - Des-Case families: Breather, Connected Breather, Flowguard/TC/VAC, Lube Room (new, split out as you asked), VOA, Filtration Housings & Elements, OLU/GOLU/BPU, Condition Monitoring, SPL, Mini/Maxi VAC, Varnish Removal, Services.
+ - Bijur Delimon families: OCS, Progressive, Dualine, Gear Spray, Air-Oil, PDI, Manual/Single Point, SLR, Rail, Miscellaneous. (In Sugar, Farval and Delimon were "brands"; here they'd sit under Bijur Delimon.)
+ - One product family per opportunity; the deal value goes in the standard Amount field.
+Also: "Total Amount" today only adds up the product dollar fields, so Bijur opportunities would show $0 there. I'd change it to show the opportunity's Amount when those fields are empty. Des-Case opportunities that use the dollar fields won't change.
+Question: OK with both?
+
+2. OPPORTUNITY STAGES
+Background: you asked to keep the Des-Case stages. Bijur's open opportunities in Sugar use 4 open stages (Sugar's other two are Closed Won and Closed Lost).
+Suggestion:
+ - Opening / Opportunity Stage (113 opps) -> Discovery
+ - Needs Analysis Stage (59) -> Diagnose
+ - Presentation Stage (90) -> New Project
+ - Commitment (60) -> Prototype/Commitment
+Question: does this line up, or should Presentation go to Quoted Project?
+
+3. MARKETS / INDUSTRIES
+Background: Bijur opportunities use 16 "Market" values. Most match your existing Opportunity Industry values.
+Suggestion:
+ - Power (Nuclear, Hydro, Fossil) -> Power Generation
+ - Metals / Steel -> Steel & Aluminum
+ - Mining-Processing -> Mining, Minerals & Metals
+ - Cement -> Cement
+ - Food (Sugar, Bakeries, Consumer) -> Food & Beverage
+ - Water & Wastewater -> Water & Wastewater
+ - Wood / Paper / Mills -> Pulp & Paper
+ - Misc. OEM -> OEM - Other
+ - Agriculture, Construction and Mining Vehicles, On-Road Vehicles -> Off-Road & Mobile Equipment
+ - Automotive Plants -> Automotive Manufacturing
+ - Reseller -> Distributor
+ - Misc. End User -> Other
+ - Machine Tool (6 opps) -> no match today; I'd add "Machine Tool" as a new value
+Question: OK, or any you'd map differently?
+
+4. WHO OWNS THE OPPORTUNITIES
+Background: I compared each open opportunity's Sugar owner with your territory list (by the account's state). 199 of 322 already match. 65 don't, mostly because the account's address is a head office in another state (for example, the Motion branches are all filed under Birmingham, AL). 58 have no usable state or are outside the US/Canada.
+Suggestion: keep the Sugar owner (the rep who's actually working the deal), and only move Kevin Liekweg's 3 by territory:
+ - BorgWarner (NC) -> Ryan Steves
+ - AGCO, Hesston KS -> Ryan McLane
+ - RYASA (Mexico) -> no Bijur rep covers Mexico. Who should take it?
+Question: OK to keep the Sugar owner on the 65, and who takes RYASA?
+
+5. WHO OWNS THE ACCOUNTS
+Background: Salesforce assigns each account's owner automatically from its address, using your Des-Case territories. Bijur rep territories don't line up with them (for example, your Northeast territory covers three Bijur reps).
+Suggestion:
+ - New accounts that come over from Bijur: owned by the Bijur rep for that state.
+ - Accounts that already exist in Salesforce: keep their Des-Case owner. The Bijur rep is shown in a new "Bijur Rep" field and owns the Bijur opportunities.
+ - Every account gets a "Bijur Rep", filled in automatically from your territory list.
+Question: OK?
+
+6. OPEN OPPORTUNITIES ALREADY PAST THEIR CLOSE DATE
+Background: 69 of the 322 open opportunities have an expected close date that has already passed.
+Options: (a) bring them over as they are, (b) move the close date out (for example to Mar 31, 2027) and let the reps update them, or (c) leave them in Sugar and close them.
+Suggestion: (b), so the January pipeline looks current.
+Question: which do you prefer?
+
+7. USERS
+Background: you'd like a new "Sales - TLS NA" profile. The existing "Sales - NA & LATAM" profile includes a few admin-level permissions (for example, "Customize Application", which lets a user change Salesforce setup).
+Suggestion: create "Sales - TLS NA" as a copy without those admin permissions. Create the 7 users now on their current email (Bijur Delimon address if the Timken one isn't active yet), without sending the welcome email, so they can own the imported records. Switch emails to @bdi-timken.com as they go live, and send everyone their login in January.
+Question: OK?
+
+8. BIJUR ACCOUNT FIELDS
+Background: Sugar accounts carry a few Bijur ERP fields: Bijur Customer Number, Payment Terms, Territory Code, Invoice/Payment method and AR Balance.
+Suggestion: keep Bijur Customer Number (needed to match orders later) and Payment Terms. Skip AR Balance and Invoice/Payment, since they go stale the day we import them, and Territory Code, since the territory list replaces it.
+Question: OK?
+
+The updated plan and estimate are attached. Happy to go through any of this on a quick call.
+
+Thanks,
+Nick
