@@ -11,3 +11,6 @@
 ## Salesforce flows
 - User-facing error text (fault screens, messages users see) never names people. Say "your system administrators" instead, e.g. "Your system administrators have been notified."
 - Fault emails still go to nicholas.vastano@gmail.com and franziska.martin@descase.com; only the wording users see is generic.
+
+## Planning
+- Nick's capacity for this client is about 10 hours a week (2 hours a night, 5 nights a week). Base timelines on that, not full-time days.
