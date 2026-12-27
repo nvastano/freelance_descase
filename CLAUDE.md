@@ -14,3 +14,7 @@
 
 ## Planning
 - Nick's capacity for this client is about 10 hours a week (2 hours a night, 5 nights a week). Base timelines on that, not full-time days.
+
+## Salesforce orgs
+- `descase` is production. `descase-sandbox` is the nvastano Developer sandbox (refreshed Dec 27, 2026; metadata only, no records).
+- Build and test changes in `descase-sandbox` first, then promote to production. Production deploys still need an explicit OK.
