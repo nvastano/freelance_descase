@@ -67,7 +67,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-
 <body>
 <header>
 <h1>Bijur migration calendar</h1>
-<p>Two hours a night, Monday to Friday. Drag a card to another day (or use ◀ ▶), tick it off when done, and roll anything unfinished to the next work night. Weekends and Jan 1 are off.</p>
+<p>Two hours a night, Monday to Friday. Drag a card to another day (or use ◀ ▶), tick it off when done, and roll anything unfinished to the next work night. Weekends and Jan 1 are off. Everything is built and test-imported in the sandbox first, then promoted to production.</p>
 <div class="stats" id="stats"></div>
 </header>
 <div class="bar">
@@ -95,7 +95,8 @@ const TK = [
  ['PM', 'Project mgmt', '#9aa6a2'], ['T1', 'Users & profile', '#4f8fd9'], ['T2', 'Opportunity fields', '#3aa76d'],
  ['T3', 'Account fields', '#e0b21b'], ['T4', 'Territories', '#ff6f59'], ['T5', 'Data mapping', '#9b6bd3'],
  ['T6', 'Matching review', '#1aa3b8'], ['T7', 'Fresh Sugar export', '#7d8a86'], ['T8', 'Pilot load', '#7cbf3a'],
- ['T9', 'Priority load', '#00463c'], ['T10', 'Phase-2 load', '#d98e2b'], ['T11', 'Go-live', '#d2557a']];
+ ['T9', 'Priority load', '#00463c'], ['T10', 'Phase-2 load', '#d98e2b'], ['T11', 'Go-live', '#d2557a'],
+ ['T0', 'Sandbox & promotion', '#3b5bdb']];
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
