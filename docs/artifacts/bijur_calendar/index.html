@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bijur migration calendar</title>
-<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded and titled by ticket, with weekends shown as off. Cards can be dragged or nudged between days, opened to edit with a click, ticked off with their checkbox, or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
+<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded and titled by ticket, with weekends shown as off. Cards can be dragged between days or above and below each other, opened to edit with a click, ticked off with their checkbox, or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -37,6 +37,9 @@ main{padding:8px max(4vw,16px) 40px}
 .day.off{background:var(--off)}
 .day.today{border:2px solid var(--accent)}
 .day.drop{outline:3px dashed var(--accent);outline-offset:-3px}
+.card.ins-before::before,.card.ins-after::after{content:'';position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--accent);pointer-events:none}
+.card.ins-before::before{top:-6px}.card.ins-after::after{bottom:-6px}
+.card.dragging{opacity:.4}
 .day.target{cursor:pointer;outline:2px dashed var(--hero);outline-offset:-3px}
 .dh{display:flex;justify-content:space-between;gap:4px;font-size:13px;font-weight:600}
 .dh .h{font-weight:500;color:var(--muted)}
@@ -69,7 +72,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-
 <body>
 <header>
 <h1>Bijur migration calendar</h1>
-<p>Two hours a night, Monday to Friday. Drag a card to another day (or use ◀ ▶), tick it off when done, and roll anything unfinished to the next work night. Weekends and Jan 1 are off. Each change is built in the sandbox, checked quickly, and deployed to production the same night.</p>
+<p>Two hours a night, Monday to Friday. Drag a card to another day, or above or below another card (or use ◀ ▶), tick it off when done, and roll anything unfinished to the next work night. Weekends and Jan 1 are off. Each change is built in the sandbox, checked quickly, and deployed to production the same night.</p>
 <div class="stats" id="stats"></div>
 </header>
 <div class="bar">
@@ -168,6 +171,19 @@ function stats(list) {
 }
 function move(id, dir) { change(() => { const d = parse(tasks[id].d); d.setDate(d.getDate() + dir); const s = ymd(d); if (s >= ymd(START) && s <= ymd(END)) tasks[id].d = s; }); }
 function moveTo(id, s) { if (!tasks[id] || tasks[id].d === s) return; change(() => { tasks[id].d = s; tasks[id].o = Date.now(); }); }
+// Put card id on night s, just before (or after) card refId; with no refId it goes last.
+function placeAt(id, s, refId, after) {
+  if (!tasks[id] || refId === id) return;
+  const list = Object.values(tasks).filter(t => t.d === s && t.id !== id).sort((x, y) => (x.o ?? 0) - (y.o ?? 0) || x.t.localeCompare(y.t));
+  let i = refId ? list.findIndex(t => t.id === refId) : -1;
+  i = i < 0 ? list.length : i + (after ? 1 : 0);
+  list.splice(i, 0, tasks[id]);
+  const same = tasks[id].d === s && list.every((t, j) => t.o === j * 10);
+  if (same) return;
+  change(() => { tasks[id].d = s; list.forEach((t, j) => { tasks[t.id].o = j * 10; }); });
+}
+const clearMarks = () => document.querySelectorAll('.day.drop,.ins-before,.ins-after').forEach(x => x.classList.remove('drop', 'ins-before', 'ins-after'));
+const dropSpot = e => { const c = e.target.closest('.card'); if (!c || c.dataset.id === dragId) return null; const r = c.getBoundingClientRect(); return { c, after: e.clientY > r.top + r.height / 2 }; };
 function roll(s) { change(() => { const n = nextWork(s); Object.values(tasks).forEach(t => { if (t.d === s && !t.done) { t.d = n; t.o = -1; } }); }); }
 
 $('main').addEventListener('click', e => {
@@ -175,19 +191,19 @@ $('main').addEventListener('click', e => {
   if (b?.dataset.mv) return move(b.dataset.id, +b.dataset.mv);
   if (b?.dataset.roll) return roll(b.dataset.roll);
   if (b?.dataset.edit) return openDlg(b.dataset.edit);
-  if (b?.dataset.pick) { sel = sel === b.dataset.pick ? null : b.dataset.pick; note(sel ? 'Now tap the day to move it to.' : ''); return render(); }
-  if (sel && dayEl && e.target.closest('.card')?.dataset.id !== sel) { const id = sel; sel = null; note(''); return moveTo(id, dayEl.dataset.d); }
+  if (b?.dataset.pick) { sel = sel === b.dataset.pick ? null : b.dataset.pick; note(sel ? 'Now tap a day, or a card to put it above that card.' : ''); return render(); }
+  if (sel && dayEl && e.target.closest('.card')?.dataset.id !== sel) { const id = sel, ref = e.target.closest('.card')?.dataset.id; sel = null; note(''); if (ref) return placeAt(id, dayEl.dataset.d, ref, false); return moveTo(id, dayEl.dataset.d); }
   const c = e.target.closest('.card');
   if (c && !b && !e.target.closest('input')) openDlg(c.dataset.id);
 });
 $('main').addEventListener('keydown', e => { const id = e.target.dataset?.open; if (id && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDlg(id); } });
 $('main').addEventListener('change', e => { const id = e.target.dataset?.done; if (id) change(() => { tasks[id].done = e.target.checked; }); });
 let dragId = null;
-$('main').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
-$('main').addEventListener('dragover', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); document.querySelectorAll('.day.drop').forEach(x => x !== d && x.classList.remove('drop')); d.classList.add('drop'); });
-$('main').addEventListener('dragleave', e => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) d.classList.remove('drop'); });
-$('main').addEventListener('drop', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); d.classList.remove('drop'); const id = dragId; dragId = null; moveTo(id, d.dataset.d); });
-$('main').addEventListener('dragend', () => { dragId = null; document.querySelectorAll('.day.drop').forEach(x => x.classList.remove('drop')); });
+$('main').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
+$('main').addEventListener('dragover', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); const sp = dropSpot(e); clearMarks(); if (sp) sp.c.classList.add(sp.after ? 'ins-after' : 'ins-before'); else d.classList.add('drop'); });
+$('main').addEventListener('dragleave', e => { const d = e.target.closest('.day'); if (d && !d.contains(e.relatedTarget)) clearMarks(); });
+$('main').addEventListener('drop', e => { const d = e.target.closest('.day'); if (!d || !dragId) return; e.preventDefault(); const sp = dropSpot(e); clearMarks(); const id = dragId; dragId = null; placeAt(id, d.dataset.d, sp?.c.dataset.id, sp?.after); });
+$('main').addEventListener('dragend', () => { dragId = null; clearMarks(); document.querySelectorAll('.card.dragging').forEach(x => x.classList.remove('dragging')); });
 
 $('fk').innerHTML = ORDER.map(i => `<option value="${i}">${esc(TK[i][1])}</option>`).join('');
 function openDlg(id) {
