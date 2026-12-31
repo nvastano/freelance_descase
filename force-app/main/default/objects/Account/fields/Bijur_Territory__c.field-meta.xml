@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bijur_Territory__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>The Bijur Delimon territory for this account. Set by the territory flow from the account address, alongside the Des-Case Territory field.</description>
+    <inlineHelpText>Bijur Delimon territory for this account, set automatically from the address.</inlineHelpText>
+    <label>Bijur Territory</label>
+    <referenceTo>Territory__c</referenceTo>
+    <relationshipLabel>Bijur Accounts</relationshipLabel>
+    <relationshipName>Bijur_Accounts</relationshipName>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>
