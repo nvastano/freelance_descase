@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bijur migration calendar</title>
-<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded by ticket, with weekends shown as off. Cards can be dragged or nudged between days, ticked off, edited or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
+<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded by ticket, with weekends shown as off. Cards can be dragged or nudged between days, opened to edit with a click, ticked off with their checkbox, or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -49,8 +49,10 @@ main{padding:8px max(4vw,16px) 40px}
 .card .tk{font-weight:700;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
 .card .row{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
 .card .row button{min-height:30px;padding:0 7px;font-size:12px;border-radius:6px}
-.card label{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
-.card input[type=checkbox]{width:16px;height:16px;margin:1px 0 0;flex:none;accent-color:var(--hero)}
+.card .row1{display:flex;gap:6px;align-items:flex-start;cursor:pointer}
+.card .row1:hover .tx{text-decoration:underline}
+.card.done .row1:hover .tx{text-decoration:line-through underline}
+.card input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--hero);cursor:pointer}
 .roll{min-height:30px;font-size:12px;padding:0 8px;margin-top:auto;background:transparent}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
@@ -149,7 +151,7 @@ function card(t) {
   const k = TK[t.k] || TK[0];
   return `<div class="card${t.done ? ' done' : ''}${sel === t.id ? ' sel' : ''}" draggable="true" data-id="${esc(t.id)}" style="--c:${k[2]}">
 <div class="tk"><span>${esc(k[1])}</span><span>${esc(t.h)} h</span></div>
-<label><input type="checkbox" data-done="${esc(t.id)}"${t.done ? ' checked' : ''} aria-label="Done"><span class="tx">${esc(t.t)}</span></label>
+<div class="row1"><input type="checkbox" data-done="${esc(t.id)}"${t.done ? ' checked' : ''} aria-label="Mark done"><span class="tx" role="button" tabindex="0" data-open="${esc(t.id)}">${esc(t.t)}</span></div>
 <div class="row"><button data-mv="-1" data-id="${esc(t.id)}" aria-label="Move back a day">◀</button><button data-mv="1" data-id="${esc(t.id)}" aria-label="Move forward a day">▶</button><button data-pick="${esc(t.id)}">${sel === t.id ? 'Cancel move' : 'Move…'}</button><button data-edit="${esc(t.id)}">Edit</button></div></div>`;
 }
 function stats(list) {
@@ -172,8 +174,11 @@ $('main').addEventListener('click', e => {
   if (b?.dataset.roll) return roll(b.dataset.roll);
   if (b?.dataset.edit) return openDlg(b.dataset.edit);
   if (b?.dataset.pick) { sel = sel === b.dataset.pick ? null : b.dataset.pick; note(sel ? 'Now tap the day to move it to.' : ''); return render(); }
-  if (sel && dayEl && !e.target.closest('.card')) { const id = sel; sel = null; note(''); moveTo(id, dayEl.dataset.d); }
+  if (sel && dayEl && e.target.closest('.card')?.dataset.id !== sel) { const id = sel; sel = null; note(''); return moveTo(id, dayEl.dataset.d); }
+  const c = e.target.closest('.card');
+  if (c && !b && !e.target.closest('input')) openDlg(c.dataset.id);
 });
+$('main').addEventListener('keydown', e => { const id = e.target.dataset?.open; if (id && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDlg(id); } });
 $('main').addEventListener('change', e => { const id = e.target.dataset?.done; if (id) change(() => { tasks[id].done = e.target.checked; }); });
 let dragId = null;
 $('main').addEventListener('dragstart', e => { const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} });
