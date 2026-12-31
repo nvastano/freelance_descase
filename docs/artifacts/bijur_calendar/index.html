@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bijur migration calendar</title>
-<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded by ticket, with weekends shown as off. Cards can be dragged or nudged between days, opened to edit with a click, ticked off with their checkbox, or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
+<meta name="claude:search" content="A week-by-week planning calendar for a Salesforce data migration project, from late December to mid February. Each night holds small task cards for about two hours of work, colour-coded and titled by ticket, with weekends shown as off. Cards can be dragged or nudged between days, opened to edit with a click, ticked off with their checkbox, or added, and unfinished work rolled to the next night. Similar to a kanban board laid out on a calendar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -82,8 +82,9 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-
 <dialog id="dlg">
 <form method="dialog" id="frm">
 <h2 style="margin:0;font:700 18px 'Inter Tight',sans-serif" id="dt">Task</h2>
+<label for="fn">Ticket</label><input id="fn" type="text" maxlength="120" placeholder="Ticket title" autocomplete="off">
 <label for="ftx">Task</label><textarea id="ftx" rows="3" required></textarea>
-<label for="fk">Ticket</label><select id="fk"></select>
+<label for="fk">Colour group</label><select id="fk"></select>
 <label for="fd">Night</label><input id="fd" type="date" min="2026-12-28" max="2027-02-14">
 <label for="fh">Hours (estimate)</label><select id="fh"><option>0.5</option><option>1</option><option>1.5</option><option>2</option></select>
 <div class="acts"><button type="button" id="fdel">Delete</button><button type="button" id="fcan">Cancel</button><button class="pri" id="fok">Save</button></div>
@@ -112,7 +113,8 @@ let tasks = {}, db = null, undoStack = [], sel = null, editId = null, LS = 'biju
 
 const save = (t) => { tasks[t.id] = t; if (db) db.doc('tasks/' + t.id).set(strip(t)).catch(e => note('Could not save: ' + e.message)); else local(); };
 const remove = (id) => { delete tasks[id]; if (db) db.doc('tasks/' + id).delete().catch(e => note('Could not delete: ' + e.message)); else local(); };
-const strip = t => ({ t: t.t, k: t.k, d: t.d, h: t.h, done: !!t.done, o: t.o ?? 0 });
+const strip = t => ({ t: t.t, n: t.n || '', k: t.k, d: t.d, h: t.h, done: !!t.done, o: t.o ?? 0 });
+const title = t => (t.n || '').trim() || (TK[t.k] || TK[0])[1];
 const local = () => { try { localStorage.setItem(LS, JSON.stringify(tasks)); } catch (e) {} };
 const note = m => { $('msg').textContent = m; };
 const snapshot = () => JSON.parse(JSON.stringify(tasks));
@@ -150,7 +152,7 @@ function render() {
 function card(t) {
   const k = TK[t.k] || TK[0];
   return `<div class="card${t.done ? ' done' : ''}${sel === t.id ? ' sel' : ''}" draggable="true" data-id="${esc(t.id)}" style="--c:${k[2]}">
-<div class="tk"><span>${esc(k[1])}</span><span>${esc(t.h)} h</span></div>
+<div class="tk"><span>${esc(title(t))}</span><span>${esc(t.h)} h</span></div>
 <div class="row1"><input type="checkbox" data-done="${esc(t.id)}"${t.done ? ' checked' : ''} aria-label="Mark done"><span class="tx" role="button" tabindex="0" data-open="${esc(t.id)}">${esc(t.t)}</span></div>
 <div class="row"><button data-mv="-1" data-id="${esc(t.id)}" aria-label="Move back a day">◀</button><button data-mv="1" data-id="${esc(t.id)}" aria-label="Move forward a day">▶</button><button data-pick="${esc(t.id)}">${sel === t.id ? 'Cancel move' : 'Move…'}</button><button data-edit="${esc(t.id)}">Edit</button></div></div>`;
 }
@@ -190,8 +192,8 @@ $('main').addEventListener('dragend', () => { dragId = null; document.querySelec
 $('fk').innerHTML = ORDER.map(i => `<option value="${i}">${esc(TK[i][1])}</option>`).join('');
 function openDlg(id) {
   editId = id || null; const t = id ? tasks[id] : { t: '', k: 0, d: Object.values(tasks).some(x => x.d === today) || !isOff(today) ? today : nextWork(today), h: 1 };
-  $('dt').textContent = id ? 'Edit task' : 'Add task'; $('ftx').value = t.t; $('fk').value = t.k; $('fd').value = t.d < ymd(START) ? ymd(START) : t.d; $('fh').value = String(t.h);
-  $('fdel').style.display = id ? '' : 'none'; $('dlg').showModal(); $('ftx').focus();
+  $('dt').textContent = id ? 'Edit task' : 'Add task'; $('fn').value = id ? title(t) : ''; $('ftx').value = t.t; $('fk').value = t.k; $('fd').value = t.d < ymd(START) ? ymd(START) : t.d; $('fh').value = String(t.h);
+  $('fdel').style.display = id ? '' : 'none'; $('dlg').showModal(); $('fn').focus();
 }
 $('add').addEventListener('click', () => openDlg());
 $('fcan').addEventListener('click', () => $('dlg').close());
@@ -199,7 +201,7 @@ $('fdel').addEventListener('click', () => { const id = editId; $('dlg').close();
 $('frm').addEventListener('submit', e => {
   e.preventDefault(); const tx = $('ftx').value.trim(); if (!tx || !$('fd').value) return;
   const id = editId || 'u' + Date.now().toString(36);
-  change(() => { tasks[id] = { ...(tasks[id] || { done: false, o: Date.now() }), id, t: tx, k: +$('fk').value, d: $('fd').value, h: +$('fh').value }; });
+  change(() => { tasks[id] = { ...(tasks[id] || { done: false, o: Date.now() }), id, t: tx, n: $('fn').value.trim(), k: +$('fk').value, d: $('fd').value, h: +$('fh').value }; });
   $('dlg').close();
 });
 $('undo').addEventListener('click', () => { const prev = undoStack.pop(); if (!prev) return; const cur = tasks; tasks = prev; render();
@@ -214,7 +216,7 @@ const timer = setTimeout(() => { if (!Object.keys(tasks).length) note('Still loa
   if (!db) { clearTimeout(timer); try { tasks = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { tasks = {}; } note('Saving in this browser only.'); render(); return; }
   db.collection('tasks').onSnapshot(snap => {
     clearTimeout(timer); const next = {};
-    snap.docs.forEach(s => { const v = s.data(); next[s.id] = { id: s.id, t: v.t, k: +v.k || 0, d: v.d, h: +v.h || 1, done: !!v.done, o: v.o ?? 0 }; });
+    snap.docs.forEach(s => { const v = s.data(); next[s.id] = { id: s.id, t: v.t, n: typeof v.n === 'string' ? v.n : '', k: +v.k || 0, d: v.d, h: +v.h || 1, done: !!v.done, o: v.o ?? 0 }; });
     tasks = next; note(snap.metadata?.fromCache ? 'Showing saved copy…' : 'Saved automatically.'); render();
   }, err => { clearTimeout(timer); note('Could not load: ' + err.message); });
 })();
