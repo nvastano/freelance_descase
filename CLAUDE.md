@@ -24,4 +24,4 @@
 
 ## Nick's preferences
 - When something should repeat or run on its own, build it in Zapier.
-- Nick's Zapier account (nicholas.vastano@gmail.com) is meant to have connections for Salesforce and Microsoft Excel; Clockify is also set up through Zapier.
+- Nick has Zapier connections for Salesforce and Microsoft Excel, but Claude's Zapier access should be Clockify only (Dec 31). Don't enable other Zapier apps here unless Nick asks; Salesforce work goes through the sf CLI.
