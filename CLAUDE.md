@@ -21,3 +21,7 @@
 
 ## Before any production data load
 - Confirm the Sugar ID exclusion is live in production on both Factors flows (Factors_Account_Daily_Cleanup and CON_Create_Factors_Lead_Delete_Account_Contact). Without it, contacts loaded as Nick's user become leads and are deleted, and new accounts with no related records are deleted at 03:00 UTC. See question #26.
+
+## Nick's preferences
+- When something should repeat or run on its own, build it in Zapier.
+- Nick's Zapier account (nicholas.vastano@gmail.com) is meant to have connections for Salesforce and Microsoft Excel; Clockify is also set up through Zapier.
