@@ -25,3 +25,4 @@
 ## Nick's preferences
 - When something should repeat or run on its own, build it in Zapier.
 - Nick has Zapier connections for Salesforce and Microsoft Excel, but Claude's Zapier access should be Clockify only (Dec 31). Don't enable other Zapier apps here unless Nick asks; Salesforce work goes through the sf CLI.
+- Time tracking: Clockify, workspace "Nick Vastano - CRM Freelancer". The only client tracked now is fh group (Des-Case), project "Salesforce Administration" (ID 6406b1c85c51f4011a551a1a, billable, $90/h). Other projects share that name, so always use this ID. Nick bills fh group every 2 weeks.
