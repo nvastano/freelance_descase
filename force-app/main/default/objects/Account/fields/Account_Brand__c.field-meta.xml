@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Account_Brand__c</fullName>
-    <description>Which brand the account belongs to. Drives the Bijur territory and owner logic (territory flow). Existing accounts are Des-Case; accounts migrated from Bijur Delimon's Sugar CRM are Bijur Delimon.</description>
-    <inlineHelpText>The brand this account buys from: Des-Case or Bijur Delimon.</inlineHelpText>
+    <description>Which brands the account belongs to (multi-select: an account can be both Des-Case and Bijur Delimon, e.g. a distributor authorized for both). Drives the Bijur territory and owner logic (territory flow). Existing accounts are Des-Case; accounts migrated from Bijur Delimon's Sugar CRM are Bijur Delimon.</description>
+    <inlineHelpText>The brands this account buys from. Select both if it works with Des-Case and Bijur Delimon.</inlineHelpText>
     <label>Account Brand</label>
     <required>false</required>
     <trackHistory>false</trackHistory>
-    <type>Picklist</type>
+    <type>MultiselectPicklist</type>
+    <visibleLines>3</visibleLines>
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
