@@ -81,7 +81,7 @@
         <customLabel>true</customLabel>
         <detailHeading>true</detailHeading>
         <editHeading>true</editHeading>
-        <label>Brand &amp; Bijur Delimon</label>
+        <label>Brand Information</label>
         <layoutColumns>
             <layoutItems>
                 <behavior>Edit</behavior>
