@@ -31,3 +31,4 @@
 - When Nick asks about Des-Case work, prompt him to start timers in both Clockify and Productive, unless one is already running. Only start them on his yes; stop both when he says he's done.
 - Clockify: project "Salesforce Administration" (ID 6406b1c85c51f4011a551a1a), billable, description = what he's working on.
 - Productive: service "IT: System Administration" (ID 3859796) in DC: Salesforce Management, on the Productive task that matches the work (e.g. #51 users, the Account fields subtask 22443705, #34 discussion with Fran). Ask which task if it isn't clear.
+- When a Productive timer is running on a ticket, set that ticket's status to "In-progress" (workflow status ID 67600). Other statuses in DC: Salesforce Management: "Timeline build out" 67602, "Waiting - Client Feedback" 67606, "Complete" 67601.
