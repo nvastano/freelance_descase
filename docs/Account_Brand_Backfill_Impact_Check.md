@@ -27,3 +27,9 @@ Side effects that do happen:
 Sandbox rehearsal (973 accounts, Dec 30): only Account Brand changed; owners, territory, ISS, team, type and shipping unchanged; no cases created.
 
 Plan: snapshot owner/territory/team/type/shipping/region fields, update a 50-account test batch, compare, then the rest in batches of 2,000 with the same comparison, stopping on the first unexpected change.
+
+## Result (Jan 1, 2027, 10:10–10:30 pm Central)
+- Account Brand was switched to a multi-select (Des-Case, Bijur Delimon) before the backfill; the 50 test accounts kept Des-Case.
+- 50-account test batch, then 12 batches (11 × 2,000 + 1,409): 23,459 of 23,459 accounts now include Des-Case, 0 failures.
+- After every batch, all 303 snapshotted fields were compared: no field other than Account Brand changed, and no account outside the batch was modified.
+- Since the start: no new cases, tasks, leads or City records, no failed Apex jobs, no contacts modified, and no Salesforce error emails.
